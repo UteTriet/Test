@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Quản lý Công văn & Giao việc - Trung tâm HLDHS</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="app.js"></script>
+</head>
+<body class="light-mode">
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <i data-lucide="shield-alert" class="icon-brand"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>HLDHS System</h1>
+                    <span>Trung tâm HLDHS</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="#dashboard" class="menu-item active" data-view="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Tổng quan</span>
+                </a>
+                <a href="#documents" class="menu-item" data-view="documents">
+                    <i data-lucide="file-text"></i>
+                    <span>Quản lý Công văn</span>
+                </a>
+                <a href="#tasks" class="menu-item" data-view="tasks">
+                    <i data-lucide="kanban-square"></i>
+                    <span>Giao & Quản lý việc</span>
+                </a>
+                <a href="#reports" class="menu-item" data-view="reports">
+                    <i data-lucide="trending-up"></i>
+                    <span>Báo cáo thống kê</span>
+                </a>
+                <a href="#settings" class="menu-item" data-view="settings">
+                    <i data-lucide="database"></i>
+                    <span>Sao lưu & Tiện ích</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="btn-theme-toggle">
+                    <i data-lucide="moon" class="icon-moon"></i>
+                    <i data-lucide="sun" class="icon-sun"></i>
+                    <span class="theme-text">Chế độ tối</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-content">
+            <!-- TOP HEADER -->
+            <header class="main-header">
+                <div class="header-search">
+                    <i data-lucide="search"></i>
+                    <input type="text" id="global-search" placeholder="Tìm nhanh công văn, công việc...">
+                </div>
+                <div class="header-actions">
+                    <!-- Notification Center -->
+                    <div class="notification-dropdown">
+                        <button id="notification-btn" class="header-btn" title="Thông báo nhắc việc">
+                            <i data-lucide="bell"></i>
+                            <span class="notification-badge" id="noti-badge">0</span>
+                        </button>
+                        <div class="dropdown-content" id="noti-dropdown-list">
+                            <div class="dropdown-header">
+                                <h3>Nhắc nhở công việc</h3>
+                                <button id="mark-all-read" class="btn-text">Đọc tất cả</button>
+                            </div>
+                            <div class="dropdown-body" id="noti-items-container">
+                                <!-- Dynamic notifications -->
+                                <p class="empty-noti">Không có nhắc nhở nào mới</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User info -->
+                    <div class="user-profile">
+                        <div class="avatar">VP</div>
+                        <div class="user-info">
+                            <span class="user-name">Văn phòng Trung tâm</span>
+                            <span class="user-role">Quản trị viên</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- VIEW CONTAINER -->
+            <div class="view-container">
+                
+                <!-- VIEW 1: DASHBOARD -->
+                <section id="view-dashboard" class="app-view active">
+                    <div class="view-header">
+                        <div>
+                            <h2>Bảng điều khiển tổng quan</h2>
+                            <p class="subtitle">Chào mừng bạn trở lại, dưới đây là tình hình công văn và công việc hôm nay.</p>
+                        </div>
+                        <div class="header-buttons">
+                            <button class="btn btn-primary" id="btn-quick-task">
+                                <i data-lucide="plus"></i> Giao việc nhanh
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stats Cards Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-blue">
+                                <i data-lucide="arrow-down-left"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Công văn đến</span>
+                                <h3 class="stat-value" id="stat-cv-den">0</h3>
+                                <span class="stat-sub" id="stat-cv-den-processing">Đang xử lý: 0</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon bg-orange">
+                                <i data-lucide="arrow-up-right"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Công văn đi</span>
+                                <h3 class="stat-value" id="stat-cv-di">0</h3>
+                                <span class="stat-sub" id="stat-cv-di-done">Đã gửi đi: 0</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon bg-indigo">
+                                <i data-lucide="list-todo"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Tổng công việc</span>
+                                <h3 class="stat-value" id="stat-job-total">0</h3>
+                                <span class="stat-sub" id="stat-job-done">Hoàn thành: 0%</span>
+                            </div>
+                        </div>
+                        <div class="stat-card card-urgent">
+                            <div class="stat-icon bg-red">
+                                <i data-lucide="clock"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Cần xử lý gấp</span>
+                                <h3 class="stat-value" id="stat-job-urgent">0</h3>
+                                <span class="stat-sub text-red" id="stat-job-overdue">Trễ hạn: 0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Bottom Layout (Columns) -->
+                    <div class="dashboard-layout">
+                        <!-- Left Column: Urgent jobs list -->
+                        <div class="dashboard-col card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i data-lucide="alert-circle" class="text-orange"></i> Công việc khẩn/Sắp đến hạn</h3>
+                                <a href="#tasks" class="btn-text" id="link-all-tasks-from-dashboard">Tất cả việc</a>
+                            </div>
+                            <div class="card-body">
+                                <div class="task-mini-list" id="dashboard-urgent-tasks">
+                                    <!-- Dynamic rows -->
+                                    <p class="empty-state">Tuyệt vời! Không có công việc nào sắp hết hạn hoặc trễ hạn.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Recent documents -->
+                        <div class="dashboard-col card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i data-lucide="file-text" class="text-blue"></i> Công văn mới nhận gần đây</h3>
+                                <a href="#documents" class="btn-text" id="link-all-docs-from-dashboard">Xem tất cả</a>
+                            </div>
+                            <div class="card-body">
+                                <div class="doc-mini-list" id="dashboard-recent-docs">
+                                    <!-- Dynamic rows -->
+                                    <p class="empty-state">Chưa có công văn nào được lưu trữ.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 2: DOCUMENTS -->
+                <section id="view-documents" class="app-view">
+                    <div class="view-header">
+                        <div>
+                            <h2>Quản lý Công văn</h2>
+                            <p class="subtitle">Lưu trữ, tra cứu công văn đến/đi và tạo công việc xử lý liên kết.</p>
+                        </div>
+                        <div class="header-buttons">
+                            <button class="btn btn-secondary mr-2" id="btn-add-cv-di">
+                                <i data-lucide="arrow-up-right"></i> Đăng ký Công văn Đi
+                            </button>
+                            <button class="btn btn-primary" id="btn-add-cv-den">
+                                <i data-lucide="arrow-down-left"></i> Tiếp nhận Công văn Đến
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filters & Search Toolbar -->
+                    <div class="toolbar card">
+                        <div class="toolbar-search">
+                            <i data-lucide="search"></i>
+                            <input type="text" id="filter-doc-search" placeholder="Nhập số hiệu, trích yếu, cơ quan ban hành...">
+                        </div>
+                        <div class="toolbar-filters">
+                            <div class="filter-group">
+                                <label for="filter-doc-type">Loại công văn</label>
+                                <select id="filter-doc-type">
+                                    <option value="all">Tất cả</option>
+                                    <option value="den">Công văn Đến</option>
+                                    <option value="di">Công văn Đi</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="filter-doc-status">Trạng thái</label>
+                                <select id="filter-doc-status">
+                                    <option value="all">Tất cả</option>
+                                    <option value="Chưa xử lý">Chưa xử lý</option>
+                                    <option value="Đang xử lý">Đang xử lý</option>
+                                    <option value="Đã xử lý">Đã xử lý</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="filter-doc-date">Thời gian</label>
+                                <select id="filter-doc-date">
+                                    <option value="all">Tất cả thời gian</option>
+                                    <option value="today">Hôm nay</option>
+                                    <option value="week">Tuần này</option>
+                                    <option value="month">Tháng này</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Documents Table -->
+                    <div class="table-container card">
+                        <table class="data-table" id="table-documents">
+                            <thead>
+                                <tr>
+                                    <th>Loại</th>
+                                    <th>Số hiệu</th>
+                                    <th>Ngày nhận/gửi</th>
+                                    <th>Cơ quan ban hành/nhận</th>
+                                    <th width="35%">Trích yếu nội dung</th>
+                                    <th>Trạng thái</th>
+                                    <th>Liên kết việc</th>
+                                    <th width="120px">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="documents-list-tbody">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                        <div class="table-empty-state hidden" id="documents-empty">
+                            <i data-lucide="folder-open" class="large-icon"></i>
+                            <p>Không tìm thấy công văn nào phù hợp bộ lọc.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: TASKS & KANBAN -->
+                <section id="view-tasks" class="app-view">
+                    <div class="view-header">
+                        <div>
+                            <h2>Giao và Quản lý công việc</h2>
+                            <p class="subtitle">Giao việc cho nhân sự theo vị trí việc làm và theo dõi tiến độ công việc.</p>
+                        </div>
+                        <div class="header-buttons">
+                            <!-- View toggles -->
+                            <div class="btn-group mr-3">
+                                <button class="btn btn-icon active" id="btn-toggle-kanban" title="Xem dạng bảng Kanban">
+                                    <i data-lucide="kanban"></i>
+                                </button>
+                                <button class="btn btn-icon" id="btn-toggle-list" title="Xem dạng danh sách">
+                                    <i data-lucide="list"></i>
+                                </button>
+                            </div>
+                            <button class="btn btn-primary" id="btn-create-task">
+                                <i data-lucide="plus-circle"></i> Giao việc mới
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filter Bar for Tasks -->
+                    <div class="toolbar card mb-3">
+                        <div class="toolbar-search">
+                            <i data-lucide="search"></i>
+                            <input type="text" id="filter-task-search" placeholder="Tìm tên công việc, nội dung...">
+                        </div>
+                        <div class="toolbar-filters">
+                            <div class="filter-group">
+                                <label for="filter-task-assignee">Người thực hiện</label>
+                                <select id="filter-task-assignee">
+                                    <option value="all">Tất cả nhân sự</option>
+                                    <!-- Dynamic assignees -->
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="filter-task-priority">Độ ưu tiên</label>
+                                <select id="filter-task-priority">
+                                    <option value="all">Tất cả</option>
+                                    <option value="Cao">Khẩn / Cao</option>
+                                    <option value="Trung bình">Trung bình</option>
+                                    <option value="Thấp">Thấp</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="filter-task-time">Hạn xử lý</label>
+                                <select id="filter-task-time">
+                                    <option value="all">Tất cả</option>
+                                    <option value="overdue">Đã trễ hạn</option>
+                                    <option value="today">Hạn hôm nay</option>
+                                    <option value="week">Hạn tuần này</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KANBAN BOARD VIEW -->
+                    <div class="kanban-board" id="tasks-kanban-view">
+                        <!-- Column 1: Chưa thực hiện -->
+                        <div class="kanban-col" data-status="Chưa thực hiện">
+                            <div class="kanban-col-header">
+                                <span class="col-title-dot bg-gray"></span>
+                                <h3>Chưa thực hiện</h3>
+                                <span class="col-count" id="count-todo">0</span>
+                            </div>
+                            <div class="kanban-cards-container" id="kanban-todo">
+                                <!-- Cards -->
+                            </div>
+                        </div>
+
+                        <!-- Column 2: Đang thực hiện -->
+                        <div class="kanban-col" data-status="Đang thực hiện">
+                            <div class="kanban-col-header">
+                                <span class="col-title-dot bg-blue"></span>
+                                <h3>Đang thực hiện</h3>
+                                <span class="col-count" id="count-doing">0</span>
+                            </div>
+                            <div class="kanban-cards-container" id="kanban-doing">
+                                <!-- Cards -->
+                            </div>
+                        </div>
+
+                        <!-- Column 3: Chờ đánh giá -->
+                        <div class="kanban-col" data-status="Chờ đánh giá">
+                            <div class="kanban-col-header">
+                                <span class="col-title-dot bg-orange"></span>
+                                <h3>Chờ đánh giá</h3>
+                                <span class="col-count" id="count-testing">0</span>
+                            </div>
+                            <div class="kanban-cards-container" id="kanban-testing">
+                                <!-- Cards -->
+                            </div>
+                        </div>
+
+                        <!-- Column 4: Đã hoàn thành -->
+                        <div class="kanban-col" data-status="Đã hoàn thành">
+                            <div class="kanban-col-header">
+                                <span class="col-title-dot bg-green"></span>
+                                <h3>Đã hoàn thành</h3>
+                                <span class="col-count" id="count-done">0</span>
+                            </div>
+                            <div class="kanban-cards-container" id="kanban-done">
+                                <!-- Cards -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LIST VIEW (Alternative to Kanban) -->
+                    <div class="table-container card hidden" id="tasks-list-view">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Mức độ</th>
+                                    <th>Tên công việc</th>
+                                    <th>Người thực hiện</th>
+                                    <th>Thời hạn</th>
+                                    <th>Trạng thái</th>
+                                    <th>Liên kết CV</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tasks-list-tbody">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- VIEW 4: REPORTS -->
+                <section id="view-reports" class="app-view">
+                    <div class="view-header">
+                        <div>
+                            <h2>Báo cáo & Thống kê hiệu suất</h2>
+                            <p class="subtitle">Đánh giá khối lượng công việc, tỷ lệ hoàn thành công việc và công văn theo Quý, Tháng, Năm.</p>
+                        </div>
+                        <div class="header-buttons">
+                            <!-- Report Period select -->
+                            <div class="report-filters">
+                                <select id="report-year" class="form-select select-inline">
+                                    <option value="2026">Năm 2026</option>
+                                    <option value="2027">Năm 2027</option>
+                                </select>
+                                <select id="report-period" class="form-select select-inline">
+                                    <option value="year">Cả năm</option>
+                                    <option value="q1">Quý I (Tháng 1-3)</option>
+                                    <option value="q2">Quý II (Tháng 4-6)</option>
+                                    <option value="q3">Quý III (Tháng 7-9)</option>
+                                    <option value="q4">Quý IV (Tháng 10-12)</option>
+                                    <option value="m1">Tháng 1</option>
+                                    <option value="m2">Tháng 2</option>
+                                    <option value="m3">Tháng 3</option>
+                                    <option value="m4">Tháng 4</option>
+                                    <option value="m5">Tháng 5</option>
+                                    <option value="m6">Tháng 6</option>
+                                    <option value="m7">Tháng 7</option>
+                                    <option value="m8">Tháng 8</option>
+                                    <option value="m9">Tháng 9</option>
+                                    <option value="m10">Tháng 10</option>
+                                    <option value="m11">Tháng 11</option>
+                                    <option value="m12">Tháng 12</option>
+                                </select>
+                                <button class="btn btn-secondary ml-2" id="btn-export-report-excel">
+                                    <i data-lucide="download"></i> Xuất báo cáo CSV
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Report cards -->
+                    <div class="stats-grid mb-4">
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <span class="stat-label">Tổng số việc trong kỳ</span>
+                                <h3 class="stat-value" id="report-total-tasks">0</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <span class="stat-label">Tỷ lệ hoàn thành</span>
+                                <h3 class="stat-value" id="report-completion-rate">0%</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <span class="stat-label">Việc bị trễ hạn</span>
+                                <h3 class="stat-value text-red" id="report-overdue-tasks">0</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <span class="stat-label">Công văn xử lý xong</span>
+                                <h3 class="stat-value text-green" id="report-processed-docs">0</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="charts-grid">
+                        <div class="chart-card card">
+                            <div class="card-header">
+                                <h3 class="card-title">Tỷ lệ trạng thái công việc</h3>
+                            </div>
+                            <div class="card-body chart-container-wrapper">
+                                <canvas id="chart-task-status"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card card">
+                            <div class="card-header">
+                                <h3 class="card-title">Khối lượng công việc theo Vị trí việc làm</h3>
+                            </div>
+                            <div class="card-body chart-container-wrapper-large">
+                                <canvas id="chart-assignee-workload"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 5: SETTINGS & BACKUP -->
+                <section id="view-settings" class="app-view">
+                    <div class="view-header">
+                        <div>
+                            <h2>Sao lưu & Tiện ích hệ thống</h2>
+                            <p class="subtitle">Đảm bảo dữ liệu an toàn, quản lý sao lưu hoặc nạp dữ liệu mẫu nhanh.</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-grid">
+                        <!-- Data management card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i data-lucide="hard-drive"></i> Sao lưu và Phục hồi</h3>
+                            </div>
+                            <div class="card-body text-center py-4">
+                                <p class="mb-4">Dữ liệu được tự động lưu trữ tại LocalStorage của trình duyệt. Để tránh mất dữ liệu khi xóa lịch sử trình duyệt, hãy thường xuyên sao lưu.</p>
+                                <div class="btn-group-vertical">
+                                    <button class="btn btn-secondary mb-3" id="btn-export-json">
+                                        <i data-lucide="upload-cloud"></i> Xuất toàn bộ dữ liệu ra file (.json)
+                                    </button>
+                                    <button class="btn btn-outline mb-3" id="btn-import-trigger">
+                                        <i data-lucide="download-cloud"></i> Phục hồi từ file (.json)
+                                    </button>
+                                    <input type="file" id="import-file" accept=".json" class="hidden">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Setup and Mock data card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title"><i data-lucide="terminal"></i> Trải nghiệm & Dữ liệu mẫu</h3>
+                            </div>
+                            <div class="card-body py-4">
+                                <p class="mb-4">Nếu đây là lần đầu bạn sử dụng hệ thống, bạn có thể tạo dữ liệu mẫu bao gồm công văn đến/đi và công việc giao cho 11 vị trí việc làm của Trung tâm HLDHS để dễ dàng trải nghiệm các tính năng của Web App.</p>
+                                <div class="btn-group-vertical text-center">
+                                    <button class="btn btn-primary mb-3" id="btn-load-demo">
+                                        <i data-lucide="sparkles"></i> Nạp dữ liệu demo Trung tâm HLDHS
+                                    </button>
+                                    <button class="btn btn-danger-outline" id="btn-clear-data">
+                                        <i data-lucide="trash-2"></i> Xóa toàn bộ dữ liệu hệ thống
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- System Information (VTVL) -->
+                        <div class="card span-2">
+                            <div class="card-header">
+                                <h3 class="card-title"><i data-lucide="users"></i> Cơ cấu Vị trí Việc làm thuộc Trung tâm HLDHS</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="vtvl-list" id="vtvl-settings-list">
+                                    <!-- Dynamic personnel list -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- MODAL 1: ADD/EDIT DOCUMENT -->
+    <div class="modal-overlay" id="modal-document">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="doc-modal-title">Tiếp nhận Công văn Đến</h3>
+                <button class="modal-close-btn" id="btn-close-doc-modal"><i data-lucide="x"></i></button>
+            </div>
+            <form id="form-document" class="modal-body">
+                <input type="hidden" id="doc-id">
+                <input type="hidden" id="doc-type" value="den"> <!-- 'den' or 'di' -->
+                
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="doc-so-hieu" class="required">Số/Ký hiệu văn bản</label>
+                        <input type="text" id="doc-so-hieu" required placeholder="VD: 700/KH-HLDHS">
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="doc-ngay-ban-hanh" class="required">Ngày ban hành</label>
+                        <input type="date" id="doc-ngay-ban-hanh" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="doc-ngay-nhan-gui" class="required" id="lbl-ngay-nhan-gui">Ngày nhận</label>
+                        <input type="date" id="doc-ngay-nhan-gui" required>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="doc-co-quan" class="required" id="lbl-co-quan">Cơ quan ban hành</label>
+                        <input type="text" id="doc-co-quan" required placeholder="VD: Ban Giám hiệu, Phòng TC-NS...">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="doc-trich-yeu" class="required">Trích yếu nội dung</label>
+                    <textarea id="doc-trich-yeu" rows="3" required placeholder="Tóm tắt ngắn gọn nội dung văn bản..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="doc-nguoi-ky">Người ký</label>
+                        <input type="text" id="doc-nguoi-ky" placeholder="VD: Hiệu trưởng Nguyễn Văn A">
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="doc-trang-thai">Trạng thái xử lý</label>
+                        <select id="doc-trang-thai">
+                            <option value="Chưa xử lý">Chưa xử lý</option>
+                            <option value="Đang xử lý">Đang xử lý</option>
+                            <option value="Đã xử lý">Đã xử lý</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="doc-file-name">Tên file đính kèm (giả lập)</label>
+                    <div class="file-upload-sim">
+                        <i data-lucide="paperclip"></i>
+                        <input type="text" id="doc-file-name" placeholder="VD: Ke_hoach_700_signed.pdf">
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" id="btn-cancel-doc">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu công văn</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: CREATE/EDIT TASK -->
+    <div class="modal-overlay" id="modal-task">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="task-modal-title">Giao việc mới</h3>
+                <button class="modal-close-btn" id="btn-close-task-modal"><i data-lucide="x"></i></button>
+            </div>
+            <form id="form-task" class="modal-body">
+                <input type="hidden" id="task-id">
+                
+                <div class="form-group">
+                    <label for="task-title" class="required">Tên công việc / Nhiệm vụ</label>
+                    <input type="text" id="task-title" required placeholder="VD: Biên soạn nội dung khóa tập huấn kỹ năng số">
+                </div>
+
+                <div class="form-group">
+                    <label for="task-desc">Nội dung chi tiết / Hướng dẫn</label>
+                    <textarea id="task-desc" rows="3" placeholder="Chi tiết yêu cầu, các bước triển khai..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="task-assignee" class="required">Người thực hiện (VTVL)</label>
+                        <select id="task-assignee" required>
+                            <!-- Dynamic list from JS -->
+                        </select>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="task-priority">Mức độ ưu tiên</label>
+                        <select id="task-priority">
+                            <option value="Thấp">Thấp</option>
+                            <option value="Trung bình" selected>Trung bình</option>
+                            <option value="Cao">Cao</option>
+                            <option value="Khẩn cấp">Khẩn cấp</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-6">
+                        <label for="task-deadline" class="required">Hạn hoàn thành (Deadline)</label>
+                        <input type="datetime-local" id="task-deadline" required>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="task-status">Trạng thái công việc</label>
+                        <select id="task-status">
+                            <option value="Chưa thực hiện">Chưa thực hiện</option>
+                            <option value="Đang thực hiện">Đang thực hiện</option>
+                            <option value="Chờ đánh giá">Chờ đánh giá</option>
+                            <option value="Đã hoàn thành">Đã hoàn thành</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="task-linked-doc">Liên kết công văn liên quan</label>
+                    <select id="task-linked-doc">
+                        <option value="">-- Không có liên kết --</option>
+                        <!-- Dynamic list from JS -->
+                    </select>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" id="btn-cancel-task">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu công việc</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: VIEW DETAIL / QUICK ACTION -->
+    <div class="modal-overlay" id="modal-detail">
+        <div class="modal-box modal-lg">
+            <div class="modal-header">
+                <h3 id="detail-title">Chi tiết thông tin</h3>
+                <button class="modal-close-btn" id="btn-close-detail-modal"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body" id="detail-content">
+                <!-- Dynamic Content (Work or Document Info + Linked info) -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="btn-close-detail">Đóng</button>
+                <div id="detail-actions">
+                    <!-- Dynamic buttons like "Giao việc", "Sửa", "Đánh giá"... -->
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
